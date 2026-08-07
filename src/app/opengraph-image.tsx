@@ -1,25 +1,10 @@
 import { ImageResponse } from "next/og";
+import { loadArchivo } from "@/lib/og";
 
 // OG image — simple text card in the site palette, per the handoff README.
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Hamid Ettefagh, Forward Deployed AI Engineer";
-
-async function loadArchivo(): Promise<ArrayBuffer | null> {
-  try {
-    const css = await (
-      await fetch(
-        "https://fonts.googleapis.com/css2?family=Archivo:wght@700&display=swap",
-        { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0)" } },
-      )
-    ).text();
-    const url = css.match(/src: url\((.+?)\) format\('(?:truetype|opentype)'\)/)?.[1];
-    if (!url) return null;
-    return await (await fetch(url)).arrayBuffer();
-  } catch {
-    return null;
-  }
-}
 
 export default async function Image() {
   const archivo = await loadArchivo();
