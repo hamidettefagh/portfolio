@@ -65,12 +65,13 @@ The site holds itself to the same evidence it asks of agents. These run from the
 - `npm run evals` asks the live site agent the golden set in `evals/site-agent.cases.json` and scores each answer with deterministic checks (`scripts/eval-site-agent.mjs`). A GitHub workflow reruns it after every production deploy. The client-name check reads a private list from `EVAL_DENYLIST`; the list never enters the repo.
 - `/api/mcp` serves the design gate, the ship gate, and the eval validator as MCP tools (`src/lib/mcp-server.ts`). `/api/ask` returns a trace with every answer and can refuse answers that match a private `OUTPUT_DENYLIST`.
 - Receipts mode (`src/components/receipts/`) tags every figure with its evidence class and every section with how it is made. Figures are wrapped where they are written, so the claim and its receipt cannot drift apart.
+- A pre-publish check (`scripts/prepublish/`) runs on every commit and push. It blocks names on a private list, in changed lines, file names and commit messages; em dashes, exclamation points and emoji in copy; branches marked never to push; and type errors. The rules sit inside `.git`, which git cannot commit, so the private list is never published. `npm run hooks:install` sets it up in a fresh clone, `npm run hooks:test` runs its tests against a throwaway repository, and `scripts/prepublish/config.example.json` shows the rule format.
 
 ## Index
 
 - `src/` the production site: app routes, components, the API routes behind the ask panel and the MCP server
 - `src/lib/lab.ts` the lab index; `src/data/evals/` every recorded eval run, unedited
-- `evals/`, `scripts/` the golden set and the checks above
+- `evals/`, `scripts/` the golden set and the checks above; `scripts/prepublish/` the commit and push check
 - `styles.css` imports everything under `tokens/` (fonts, colors, typography, spacing, effects, base)
 - `guidelines/` foundation specimen cards (Colors, Type, Spacing, Effects groups in the Design System tab)
 - `components/primitives/`, `components/patterns/` reusable UI with props contracts and usage notes per component

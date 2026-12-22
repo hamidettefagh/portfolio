@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "parity": "node --experimental-strip-types scripts/parity-design-gate.mjs && node --experimental-strip-types scripts/parity-eval-case.mjs",
-    "evals": "node scripts/eval-site-agent.mjs --url https://hamidettefagh.com --no-write"
+    "evals": "node scripts/eval-site-agent.mjs --url https://hamidettefagh.com --no-write",
+    "hooks:install": "node scripts/prepublish/install.mjs",
+    "hooks:test": "node --test scripts/prepublish/check.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.109.1",

@@ -1,0 +1,32 @@
+{
+  "label": "example",
+  "terms": [
+    "Acme Rockets",
+    { "regex": "\\bR\\s?&\\s?D Labs\\b", "flags": "i", "label": "R&D Labs" }
+  ],
+  "hashedTerms": [],
+  "allow": ["acme-rockets-font"],
+  "forbiddenChars": [
+    {
+      "char": "\u2014",
+      "name": "an em dash",
+      "include": ["src/**", "/readme.md"],
+      "exclude": ["src/lib/house-style.ts"],
+      "skipLine": "^\\s*(//|/\\*|\\*)"
+    }
+  ],
+  "patterns": [
+    {
+      "name": "street address",
+      "regex": "\\b\\d{3,5} [A-Z][a-z]+ (Street|Avenue|Road|Drive|Lane|Court)\\b",
+      "include": ["*.html", "*.json", "*.md"],
+      "allowText": ["100 Main Street"]
+    }
+  ],
+  "blockedBranches": ["draft/*"],
+  "checkIdentity": false,
+  "prePushCommands": [
+    { "name": "type check", "command": "npx tsc --noEmit", "requires": "node_modules/typescript" }
+  ],
+  "skipPaths": ["package-lock.json", "*.lock", "*.min.js", "*.map"]
+}
