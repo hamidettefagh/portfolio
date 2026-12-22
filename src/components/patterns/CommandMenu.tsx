@@ -29,19 +29,31 @@ export function CommandMenu({
     null,
   );
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   // What had focus when the menu opened. It gets focus back on close.
   const opener = useRef<Element | null>(null);
 
   useEffect(() => {
+    // The specs overlay covers the whole page and sits above this menu. A menu
+    // opened then would be hidden behind it and still take typing. So while
+    // another layer like that is open, the shortcut and the nav button leave
+    // the menu as it is.
+    const anotherLayerIsOpen = () =>
+      Array.from(document.querySelectorAll('[role="dialog"]')).some(
+        (layer) => layer !== dialogRef.current,
+      );
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
         e.preventDefault();
+        if (anotherLayerIsOpen()) return;
         setOpen((o) => !o);
       } else if (e.key === "Escape") {
         setOpen(false);
       }
     };
-    const onOpen = () => setOpen(true);
+    const onOpen = () => {
+      if (!anotherLayerIsOpen()) setOpen(true);
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener(openEventName, onOpen);
     return () => {
@@ -106,6 +118,7 @@ export function CommandMenu({
         onClick={() => setOpen(false)}
       ></div>
       <div
+        ref={dialogRef}
         className="fixed z-[91] left-1/2 top-[16vh] -translate-x-1/2 w-[min(560px,calc(100vw-40px))] bg-surface-raised border border-line-1 rounded-md shadow-float overflow-hidden"
         role="dialog"
         aria-modal="true"
