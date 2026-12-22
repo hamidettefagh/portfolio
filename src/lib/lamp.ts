@@ -788,10 +788,12 @@ export function createLamp(): Lamp {
   };
   // Heard on the way down, before the command menu or the specs overlay has
   // handled the same key: an Escape that closes one of those leaves the lights
-  // alone.
+  // alone. So does that same Escape if it is still held down once the menu
+  // has gone: one press closes one layer, and it takes a fresh press to bring
+  // the lights up.
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Tab") keyboard = true;
-    if (e.key === "Escape" && lightsOff && !document.querySelector('[role="dialog"]')) set(false);
+    if (e.key === "Escape" && !e.repeat && lightsOff && !document.querySelector('[role="dialog"]')) set(false);
   };
   // A keyboard visitor's light goes wherever focus goes.
   const onFocus = (e: FocusEvent) => {
