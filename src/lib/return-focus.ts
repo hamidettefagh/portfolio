@@ -9,10 +9,30 @@ export function returnFocusTo(to: Element | null) {
   if (!(to instanceof HTMLElement || to instanceof SVGElement)) return;
   // It has left the page, or is hidden now. Leave focus where it is.
   if (!to.isConnected || to.getClientRects().length === 0) return;
-  // No scrolling: the page stays put, and a command that is scrolling
-  // somewhere is not pulled back to this element.
-  to.focus({ preventScroll: true });
+  if (to === document.body) {
+    startTabFromTheTop();
+  } else {
+    // No scrolling: the page stays put, and a command that is scrolling
+    // somewhere is not pulled back to this element.
+    to.focus({ preventScroll: true });
+  }
   ignoreHeldKey();
+}
+
+// Nothing had focus when the layer opened, so there is nothing to hand it
+// back to. But one of the layer's controls has held focus since, and the
+// browser starts the next Tab from where that control was: the very end of
+// the page, one step from leaving it. So put the start back at the top, where
+// it is on a fresh page. The body cannot take focus as it is, so it is made
+// focusable just long enough to be focused and let go again.
+function startTabFromTheTop() {
+  const body = document.body;
+  // Something else has taken focus in the meantime. Leave it be.
+  if (document.activeElement !== body) return;
+  body.tabIndex = -1;
+  body.focus({ preventScroll: true });
+  body.blur();
+  body.removeAttribute("tabindex");
 }
 
 // The key that closed the layer may still be held down. Once it starts to

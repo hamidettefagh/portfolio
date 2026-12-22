@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { returnFocusTo } from "@/lib/return-focus";
 
 // "View specs" overlay — components/patterns/SpecsOverlay.jsx
@@ -62,6 +62,8 @@ export function SpecsOverlay({
 }) {
   const [open, setOpen] = useState(false);
   const [tokens, setTokens] = useState<Record<string, string>>({});
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -91,10 +93,12 @@ export function SpecsOverlay({
       return;
     }
     document.body.style.overflow = "hidden";
-    // The overlay leaves focus where it was, but its esc button can take it,
-    // and that button leaves the page when the overlay closes. Remember what
-    // had focus on the way in and hand it back on the way out.
+    // Remember what had focus on the way in and hand it back on the way out.
+    // In between, focus sits on the overlay itself. That tells a screen reader
+    // the overlay has opened, lets the keyboard scroll it, and makes Tab start
+    // from its esc button and not from the page hidden behind.
     const opener = document.activeElement;
+    panelRef.current?.focus({ preventScroll: true });
     const cs = getComputedStyle(document.documentElement);
     const all: Record<string, string> = {};
     [...COLOR_TOKENS, ...SPACE_TOKENS, ...MISC_TOKENS, ...TYPE_TOKENS.map((t) => t.name)].forEach(
@@ -109,6 +113,14 @@ export function SpecsOverlay({
     };
   }, [open]);
 
+  // The esc button is the overlay's only control. Tab goes to it and stays
+  // there, so focus cannot move on to the page hidden behind.
+  const onPanelKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    e.preventDefault();
+    closeRef.current?.focus();
+  };
+
   if (!open) return null;
 
   const rowCls =
@@ -120,9 +132,16 @@ export function SpecsOverlay({
     "font-mono text-mono-sm tracking-[0.06em] uppercase text-ink-500 mt-[40px] mb-[6px]";
 
   return (
+    // Focus sits on the whole panel while it is open, so the usual focus ring
+    // and its rounded corners are switched off here: around the full screen
+    // they would only clip the corners.
     <div
-      className="fixed inset-0 z-[100] bg-paper-0 overflow-y-auto"
+      ref={panelRef}
+      tabIndex={-1}
+      onKeyDown={onPanelKey}
+      className="fixed inset-0 z-[100] bg-paper-0 overflow-y-auto outline-none rounded-none"
       role="dialog"
+      aria-modal="true"
       aria-label="Design specs"
     >
       <div className="max-w-[1160px] mx-auto pt-7 px-(--gutter) pb-[80px]">
@@ -131,6 +150,7 @@ export function SpecsOverlay({
             Specs &middot; living tokens, read from this page at runtime
           </span>
           <button
+            ref={closeRef}
             type="button"
             className="font-mono text-[11px] tracking-[0.05em] text-ink-500 bg-transparent cursor-pointer border border-line-1 rounded-sm px-[9px] py-[5px] transition-[border-color,color] duration-(--dur-fast) ease-out hover:border-line-2 hover:text-ink-900"
             onClick={() => setOpen(false)}
