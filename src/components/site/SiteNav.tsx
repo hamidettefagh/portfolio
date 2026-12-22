@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ReceiptsToggle } from "@/components/receipts/ReceiptsToggle";
+import { LightsToggle } from "@/components/light/LampLoader";
 
 // Fixed site nav — ui_kits/portfolio/SiteNav.jsx
 export function SiteNav({
@@ -162,6 +163,10 @@ export function SiteNav({
         ) : null}
         {/* In the grid, keep the switch its own width instead of stretching to its column. */}
         <ReceiptsToggle className={full ? "justify-self-start" : ""} />
+        {/* Shown only from 1100px, and only where a pointer can carry the light
+            (lamp.css). Below that it takes no room, so the fixed layout above
+            is the same with it as without. */}
+        <LightsToggle />
       </div>
     </nav>
   );

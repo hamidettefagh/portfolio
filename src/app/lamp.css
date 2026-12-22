@@ -1,0 +1,301 @@
+/* The lamp: a light that follows the pointer (src/lib/lamp.ts). Like lab.css,
+   everything here reads the design tokens. The one color of its own is mixed
+   from two of them. */
+
+/* Two canvases the lamp draws on. The dark one sits over the page, the nav
+   and the receipts legend, and under the command menu and the specs overlay. */
+.lamp-paper,
+.lamp-dark {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The paper one lies over the page's content, under the nav, and is
+   multiplied into it like ink, so its marks can only darken the paper and
+   never sit on top of type. It is not placed behind the content: a canvas
+   between a page's background and its text makes Chrome and Edge on Windows
+   drop subpixel text smoothing for the whole page. The lamp hides it while
+   it is empty. */
+.lamp-paper {
+  z-index: 40;
+  mix-blend-mode: multiply;
+  visibility: hidden;
+}
+
+.lamp-paper[data-on] {
+  visibility: visible;
+}
+
+.lamp-dark {
+  z-index: 70;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+/* A little of the page shows through, so the dark is a room, not a void. */
+.lamp-dark[data-on] {
+  opacity: 0.945;
+}
+
+/* Lights off: the receipts are on the page for the light to find. */
+html[data-lamp-tags] .rcpt-tag,
+html[data-lamp-tags] .src-tag {
+  display: inline-flex;
+}
+
+/* The lamp reads a receipt's note out itself, so the browser's own tooltip
+   for the same words stays out of the way. */
+html[data-lamp-tags] .rcpt-tag,
+html[data-lamp-tags] .src-tag {
+  pointer-events: none;
+}
+
+html[data-lights] .receipts-bar {
+  display: none;
+}
+
+/* The window's own scrollbar goes dark with the page. The value inherits, so
+   it is handed back at the body: a panel that opens over the dark keeps its
+   own scrollbar as it was. */
+html[data-lights] {
+  scrollbar-color: var(--color-ink-500) var(--color-ink-900);
+}
+
+html[data-lights] body {
+  scrollbar-color: auto;
+}
+
+/* The receipt the light is on, read out in the dark beside the light, where
+   it covers nothing the visitor is reading. The tag it belongs to is ringed. */
+.lamp-reading {
+  outline: 1px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+
+/* The lamp moves this wrapper every frame; the card inside does the fading,
+   and grows a little from the side its receipt is on. */
+.lamp-note,
+.lamp-bar {
+  /* The accent, lightened until small type in it passes on the dark ground:
+     5.5 to 1 on ink-900, where accent-500 itself is 3.8 to 1. */
+  --lamp-accent: color-mix(in oklab, var(--color-accent-500) 78%, var(--color-paper-0));
+}
+
+.lamp-note {
+  position: fixed;
+  z-index: 75;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 24px));
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear var(--dur-fast);
+}
+
+.lamp-note[data-on] {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.lamp-note-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 13px 11px;
+  color: var(--color-paper-0);
+  background: var(--color-ink-900);
+  border: 1px solid color-mix(in srgb, var(--color-accent-500) 70%, transparent);
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  transform: scale(0.96);
+  transform-origin: left center;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.lamp-note[data-side="left"] .lamp-note-card {
+  transform-origin: right center;
+}
+
+.lamp-note[data-side="below"] .lamp-note-card {
+  transform-origin: center top;
+}
+
+.lamp-note[data-side="above"] .lamp-note-card {
+  transform-origin: center bottom;
+}
+
+.lamp-note[data-side="pin"] .lamp-note-card {
+  transform-origin: left top;
+}
+
+.lamp-note[data-on] .lamp-note-card {
+  opacity: 1;
+  transform: none;
+}
+
+.lamp-note-kind {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lamp-accent);
+}
+
+.lamp-note-text {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* A figure near the light picks up the same wash receipts mode gives it,
+   drawn in from the left. Receipts mode itself overrides this with a full
+   wash through the background shorthand. */
+.rcpt {
+  background-image: linear-gradient(transparent 60%, var(--color-accent-100) 60%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  border-radius: 1px;
+  transition: background-size var(--dur-base) var(--ease-out);
+}
+
+.rcpt.lamp-near,
+html[data-lamp-tags] .rcpt {
+  background-size: 100% 100%;
+}
+
+/* What to do in the dark, and the way back. It has its own dark ground so it
+   stays readable when the light passes under it. */
+.lamp-bar {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 12px 10px 16px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  color: var(--color-paper-2);
+  background: var(--color-ink-900);
+  border: 1px solid color-mix(in srgb, var(--color-paper-0) 22%, transparent);
+  border-radius: var(--radius-md);
+  /* It comes up a beat after the dark does, and leaves with it. */
+  transform: translate(-50%, 8px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    visibility 0s linear var(--dur-base);
+}
+
+.lamp-bar[data-on] {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  transition-delay: var(--dur-fast), var(--dur-fast), 0s;
+}
+
+.lamp-bar-title {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--lamp-accent);
+}
+
+.lamp-bar-count {
+  color: var(--color-ink-300);
+  font-variant-numeric: tabular-nums;
+}
+
+.lamp-bar-count:empty,
+.lamp-bar-text:empty {
+  display: none;
+}
+
+.lamp-bar-on {
+  font: inherit;
+  letter-spacing: 0.05em;
+  color: var(--color-paper-0);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-paper-0) 38%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 5px 9px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+/* A hint for the eye. The second line keeps it out of the button's spoken
+   name where the browser supports that; the first is for where it does not. */
+.lamp-bar-on::after {
+  content: "Esc";
+  content: "Esc" / "";
+  margin-left: 8px;
+  color: var(--color-ink-300);
+}
+
+.lamp-bar-on:hover {
+  border-color: var(--color-paper-0);
+  background: color-mix(in srgb, var(--color-paper-0) 10%, transparent);
+}
+
+/* The nav's switch: only where a pointer can carry the light, and only where
+   the nav has room for one more control. The footer link and the command menu
+   still work at any width. */
+.lights-toggle,
+.lights-link {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lights-link {
+    display: inline;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1100px) {
+  .lights-toggle {
+    display: inline-block;
+  }
+}
+
+/* With motion reduced, the fades stay, because they are what keeps the dark
+   from arriving as a cut. Everything that travels or grows holds still. */
+@media (prefers-reduced-motion: reduce) {
+  .lamp-bar,
+  .lamp-bar[data-on] {
+    transform: translate(-50%, 0);
+  }
+
+  .lamp-note-card {
+    transform: none;
+  }
+
+  .rcpt {
+    transition: none;
+  }
+}
+
+@media print {
+  .lamp-paper,
+  .lamp-dark,
+  .lamp-note,
+  .lamp-bar {
+    display: none;
+  }
+}

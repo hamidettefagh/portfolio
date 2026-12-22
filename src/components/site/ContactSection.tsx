@@ -2,11 +2,12 @@
 
 import { Rule } from "@/components/primitives/Rule";
 import { ContactLink } from "@/components/patterns/ContactLink";
+import { toggleLights } from "@/components/light/LampLoader";
 
 // Contact + footer — ui_kits/portfolio/ContactSection.jsx
 export function ContactSection() {
   const metaCls =
-    "font-mono text-mono-sm tracking-[0.06em] uppercase text-ink-500";
+    "font-mono text-mono-sm tracking-[0.06em] uppercase text-ink-500 whitespace-nowrap";
   return (
     <section className="pt-12 scroll-mt-[84px]" id="contact">
       <div className="mb-8">
@@ -28,7 +29,7 @@ export function ContactSection() {
           href="https://github.com/hamidettefagh"
         />
       </div>
-      <footer className="mt-12 pt-6 pb-8 border-t border-line-2 flex items-baseline justify-between gap-4 [@media(max-width:640px)]:flex-wrap [@media(max-width:640px)]:gap-y-[8px]">
+      <footer className="mt-12 pt-6 pb-8 border-t border-line-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-[8px]">
         <span className="font-display font-semibold text-[15px]">
           Hamid Ettefagh
         </span>
@@ -52,6 +53,13 @@ export function ContactSection() {
           onClick={() => window.dispatchEvent(new Event("pf-intro-replay"))}
         >
           replay intro
+        </button>
+        <button
+          type="button"
+          className={`lights-link ${metaCls} bg-transparent p-0 cursor-pointer underline underline-offset-[3px] decoration-line-2 transition-colors duration-(--dur-fast) ease-out hover:text-ink-900 hover:decoration-current`}
+          onClick={toggleLights}
+        >
+          lights off
         </button>
         <span className={metaCls}>&copy; 2026</span>
       </footer>

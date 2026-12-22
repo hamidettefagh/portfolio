@@ -40,6 +40,16 @@ export const LAB: LabEntry[] = [
     href: "/lab/site-agent-evals",
   },
   {
+    slug: "lights-off",
+    title: "Lights off",
+    status: "shipped",
+    date: "2026-12",
+    question: "Receipts mode is a switch. What if a visitor had to go looking for the evidence instead?",
+    result:
+      "Turn the lights off and the pointer becomes a flashlight. The page goes dark, each receipt glows where it sits, and the light reads one out when it lands on it. It is two canvases and about 12 KB of code with no library (about 5 KB compressed), fetched when a pointer first moves. A touch screen has no pointer to carry the light, so there it stays off.",
+    href: "/?lights=off",
+  },
+  {
     slug: "mcp",
     title: "The two gates, as an MCP server",
     status: "shipped",

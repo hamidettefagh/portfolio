@@ -1,7 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
 import { CommandMenu, type Command } from "@/components/patterns/CommandMenu";
 import { setReceipts } from "@/components/receipts/ReceiptsToggle";
+import { toggleLights, useCanPoint } from "@/components/light/LampLoader";
 
 // Command menu wiring for the home page — ui_kits/portfolio/Home.jsx
 const EMAIL = "hamid.ettefagh@gmail.com";
@@ -51,6 +53,11 @@ const COMMANDS: Command[] = [
     label: "Turn receipts on or off",
     hint: "Mode",
     action: () => setReceipts(document.documentElement.dataset.receipts !== "on"),
+  },
+  {
+    label: "Turn the lights off or on",
+    hint: "Mode",
+    action: toggleLights,
   },
   {
     label: "How this site is built",
@@ -113,5 +120,12 @@ const COMMANDS: Command[] = [
 ];
 
 export function HomeCommands() {
-  return <CommandMenu items={COMMANDS} />;
+  // The lights need a pointer to carry them, so the command is offered only
+  // where there is one.
+  const canPoint = useCanPoint();
+  const items = useMemo(
+    () => (canPoint ? COMMANDS : COMMANDS.filter((c) => c.action !== toggleLights)),
+    [canPoint],
+  );
+  return <CommandMenu items={items} />;
 }

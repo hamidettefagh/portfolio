@@ -3,8 +3,10 @@ import { Archivo, Newsreader, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ReceiptsBar } from "@/components/receipts/ReceiptsToggle";
+import { LampLoader } from "@/components/light/LampLoader";
 import "./globals.css";
 import "./lab.css";
+import "./lamp.css";
 
 // Receipts mode, restored before first paint so the tags never pop in. A
 // ?receipts=on or ?receipts=off link sets the mode for the visitor too.
@@ -82,6 +84,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: RECEIPTS_SCRIPT }} />
         {children}
         <ReceiptsBar />
+        <LampLoader />
         <Analytics />
         <SpeedInsights />
         <script
