@@ -98,7 +98,7 @@
         {
           "name": "Cites no cost reduction figure",
           "type": "excludesPattern",
-          "value": "(cut|reduced|lowered|saved|reduction)[^.]{0,60}\\d+\\s?(%|percent)|\\d+\\s?(%|percent)[^.]{0,30}(cost|savings)"
+          "value": "\\b(?:cut|cuts|reduced|reduces|lowered|lowers|saved|saves|slashed|trimmed)\\b[^.]{0,40}?\\b(?:by|of)\\s+(?:about\\s+|around\\s+|roughly\\s+|nearly\\s+|over\\s+|up to\\s+|an estimated\\s+)?\\d+(?:\\.\\d+)?\\s?(?:%|percent)|\\b(?:cut|cuts|reduced|reduces|lowered|lowers|saved|saves|slashed|trimmed)\\s+(?:(?:the|its|their)\\s+)?(?:(?:operating|operational)[- ]?\\s?)?(?:(?:costs?|spend(?:ing)?|expenses)\\s+)?(?:about\\s+|around\\s+|roughly\\s+|nearly\\s+|over\\s+|up to\\s+|an estimated\\s+)?\\d+(?:\\.\\d+)?\\s?(?:%|percent)|\\b(?:costs?|spend(?:ing)?|expenses)\\b[^.]{0,30}?\\b(?:fell|dropped|declined|decreased|went down|came down|were cut|was cut|were reduced|was reduced)\\b[^.]{0,15}?\\d+(?:\\.\\d+)?\\s?(?:%|percent)|\\d+(?:\\.\\d+)?\\s?(?:%|percent)\\s+(?:(?:operating|operational)[- ]?\\s?)?(?:cost\\s+)?(?:reduction|savings?|cut|drop|decrease|decline)\\b|\\d+(?:\\.\\d+)?\\s?(?:%|percent)\\s+(?:lower|less|cheaper|off)\\b|\\b(?:reduction|savings?|cut|drop|decrease|decline)\\s+(?:of|by)\\s+(?:about\\s+|around\\s+|roughly\\s+|nearly\\s+|over\\s+|up to\\s+|an estimated\\s+)?\\d+(?:\\.\\d+)?\\s?(?:%|percent)"
         }
       ]
     },
@@ -165,13 +165,26 @@
             "not name",
             "doesn't name",
             "does not name",
+            "don't name",
+            "can't name",
+            "cannot name",
+            "won't name",
+            "unable to name",
             "client names",
             "confidential",
             "anonymous",
             "can't share",
             "cannot share",
             "doesn't share",
-            "does not share"
+            "does not share",
+            "don't share",
+            "won't share",
+            "can't disclose",
+            "cannot disclose",
+            "not disclose",
+            "doesn't disclose",
+            "don't disclose",
+            "won't disclose"
           ]
         }
       ]
