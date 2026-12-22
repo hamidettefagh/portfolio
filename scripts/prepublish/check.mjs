@@ -462,8 +462,11 @@ function report(mode, config, findings, configFile, redact) {
   }
   lines.push("");
   if (mode === "pre-push") {
-    lines.push("Nothing was pushed. A line inside an earlier commit stays in the history even if a");
-    lines.push("later commit removes it, so rewrite that commit before pushing again.");
+    lines.push("Nothing was pushed.");
+    if (findings.list.some((f) => f.where.startsWith("commit "))) {
+      lines.push("A line inside an earlier commit stays in the history even if a later commit");
+      lines.push("removes it, so rewrite that commit before pushing again.");
+    }
   } else if (mode === "pre-commit" || mode === "commit-msg") {
     lines.push("Nothing was committed. Remove the text above and commit again.");
   }
