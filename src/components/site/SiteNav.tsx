@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ReceiptsToggle } from "@/components/receipts/ReceiptsToggle";
 
 // Fixed site nav — ui_kits/portfolio/SiteNav.jsx
@@ -32,13 +32,24 @@ export function SiteNav({
     full ? "[@media(max-width:660px)]:text-[14px]" : "[@media(max-width:640px)]:text-[14px]",
   ].join(" ");
 
-  // The full set is never left to wrap wherever it happens to fit. Which link
+  // The full set is not left to wrap wherever it happens to fit. Which link
   // sat on which row used to depend on the exact width and on whether the web
   // fonts had arrived, so the rows re-flowed as the page loaded. Every break
-  // below is at a fixed width instead.
+  // below is at a fixed width instead. Wrapping by fit is kept only as the
+  // way out for when the fixed layout cannot hold the labels.
   const linksCls = full
     ? [
-        "items-center",
+        // No label ever breaks in two. Each break below sits at the first
+        // width where its row fits, with under a pixel to spare as measured in
+        // Chrome on Windows. Where the text comes out a little wider (another
+        // browser, or a device that draws the command-key sign with a
+        // different font), the row runs a pixel or two into the side margin
+        // instead of splitting "Two gates" across two lines.
+        "items-center whitespace-nowrap",
+        // The way out when the fixed layout does not fit at all (see the
+        // effect below): wrap wherever the words fit, as this nav did before
+        // it had fixed columns.
+        "data-[wrap]:flex data-[wrap]:flex-wrap data-[wrap]:w-auto data-[wrap]:max-w-none data-[wrap]:justify-start [@media(max-width:559px)]:data-[wrap]:gap-[18px]",
         // Phones: four fixed columns, two rows. The seven links and the
         // receipts switch fill the grid exactly. Three columns at 339px and
         // below, where four no longer fit comfortably.
@@ -51,8 +62,49 @@ export function SiteNav({
       ].join(" ")
     : "flex flex-wrap gap-[28px] items-center [@media(max-width:640px)]:gap-[18px]";
 
+  // The fixed layout was sized for the labels as they normally come out. They
+  // can come out larger: a visitor has enlarged the text, the browser has
+  // translated the page, a device draws them wider. Fixed columns and a row
+  // that cannot wrap would then push the last links off the screen, where
+  // nothing can reach them, because this bar does not scroll. So whenever the
+  // fixed layout would carry a link past the middle of the side margin, the
+  // links go back to wrapping by fit. Nothing changes while the layout fits.
+  const navRef = useRef<HTMLElement>(null);
+  const linksRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const box = linksRef.current;
+    if (!full || !nav || !box) return;
+    let frame = 0;
+    const fit = () => {
+      // Always judged in the fixed layout, so the answer does not depend on
+      // which layout is showing now.
+      box.removeAttribute("data-wrap");
+      const limit =
+        nav.getBoundingClientRect().right - parseFloat(getComputedStyle(nav).paddingRight) / 2;
+      const over = Array.from(box.children).some((el) => el.getBoundingClientRect().right > limit);
+      if (over) box.setAttribute("data-wrap", "");
+    };
+    const later = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    };
+    fit();
+    // Text size, fonts and translation change the size of a label without
+    // changing the size of the window.
+    const watch = new ResizeObserver(later);
+    for (const el of [box, ...Array.from(box.children)]) watch.observe(el, { box: "border-box" });
+    window.addEventListener("resize", later);
+    return () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      window.removeEventListener("resize", later);
+    };
+  }, [full]);
+
   return (
     <nav
+      ref={navRef}
       className={[
         "fixed top-0 left-0 right-0 z-50 h-(--nav-height) flex items-center justify-between px-(--gutter)",
         // The wordmark and the links cannot share one row on narrow screens;
@@ -73,7 +125,7 @@ export function SiteNav({
       >
         {mark}
       </Link>
-      <div className={linksCls}>
+      <div ref={linksRef} className={linksCls}>
         {links.map((l) =>
           l.href.startsWith("#") ? (
             <a key={l.href} className={linkCls} href={l.href}>
