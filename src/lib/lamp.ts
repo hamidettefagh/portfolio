@@ -34,7 +34,8 @@ const REST_AFTER = 1600; // a still pointer lets the light fade, so it never sit
 const REST_FADE = 900;
 const NEAR = 84; // how close the light must be for a figure to pick up its wash
 const READ = 72; // how close it must be to a receipt to read it out
-const BAR_ROOM = 84; // space the bar takes at the bottom of the window
+const NOTE_CLEAR = 18; // the note keeps this far above the bar
+const PAGE_CLEAR = 30; // and the last line of the page this far
 const REVEAL_AFTER = 260; // the tags appear once the dark has mostly arrived
 const FINISH_AFTER = 4000; // once every receipt is found, the lights come back up
 const PULSE_EVERY = 33; // a still flashlight redraws this often, for the glints
@@ -123,6 +124,8 @@ export function createLamp(): Lamp {
   bar.setAttribute("aria-label", "Lights off");
   const barText = el("span", "lamp-bar-text");
   const barCount = el("span", "lamp-bar-count");
+  // What to do and how many are found: said to a screen reader when they change.
+  for (const node of [barText, barCount]) node.setAttribute("role", "status");
   const barOn = el("button", "lamp-bar-on", "Lights on");
   barOn.type = "button";
   bar.append(el("span", "lamp-bar-title", "Lights off"), barText, barCount, barOn);
@@ -133,6 +136,7 @@ export function createLamp(): Lamp {
 
   let w = 0;
   let h = 0;
+  let room = 66; // how far the top of the bar is above the foot of the window
   let dpr = 1;
   let ddpr = 1;
   let beam = 230;
@@ -142,10 +146,13 @@ export function createLamp(): Lamp {
   let lx = 0; // where it is
   let ly = 0;
   let hasPointer = false;
+  let seenX = NaN; // the last pointer event's position, whether or not it moved
+  let seenY = NaN;
   let keyboard = false;
   let focused: HTMLElement | null = null; // what a keyboard visitor's light is on
   let returnTo: HTMLElement | null = null; // where focus goes when the bar hides
   let moved = 0;
+  let darkSince = 0; // when the lights last went off
   let last = 0;
   let raf = 0;
 
@@ -200,6 +207,16 @@ export function createLamp(): Lamp {
     frame(performance.now());
   }
 
+  // The bar wraps onto more rows in a narrow window, so the room it takes is
+  // measured, not assumed. The page is told as well (see lamp.css), so that
+  // its last lines can scroll clear of the bar.
+  function measureBar() {
+    const gap = parseFloat(getComputedStyle(bar).bottom);
+    room = Math.ceil(bar.offsetHeight + (Number.isFinite(gap) ? gap : 20));
+    root.style.setProperty("--lamp-bar-room", `${room + PAGE_CLEAR}px`);
+    darkKey = "";
+  }
+
   function list(now: number) {
     listed = now;
     tags = Array.from(document.querySelectorAll(TAGS)).filter(
@@ -210,17 +227,21 @@ export function createLamp(): Lamp {
     total = tags.length;
   }
 
+  // The bar's words are written only when they change. This is called a
+  // couple of times a second, and a status message that is written again is
+  // read out again.
   function say() {
+    let text = "Each glow marks a receipt. Put the light on one to read it.";
+    let count = `${Math.min(found.size, total)} of ${total} found`;
     if (!total) {
-      barText.textContent = "Move the light to look around.";
-      barCount.textContent = "";
+      text = "Move the light to look around.";
+      count = "";
     } else if (done) {
-      barText.textContent = "That is every receipt on this page.";
-      barCount.textContent = `${total} of ${total} found`;
-    } else {
-      barText.textContent = "Each glow marks a receipt. Put the light on one to read it.";
-      barCount.textContent = `${Math.min(found.size, total)} of ${total} found`;
+      text = "That is every receipt on this page. Lights up in a moment.";
+      count = `${total} of ${total} found`;
     }
+    if (barText.textContent !== text) barText.textContent = text;
+    if (barCount.textContent !== count) barCount.textContent = count;
   }
 
   // The receipt the light is on, read out in the dark beside the light. The
@@ -253,7 +274,7 @@ export function createLamp(): Lamp {
     const nh = note.offsetHeight;
     const across = r.width / 2 + READ + radius + 12;
     const down = r.height / 2 + READ + radius + 12;
-    const floor = h - BAR_ROOM - nh; // keep clear of the bar
+    const floor = h - room - NOTE_CLEAR - nh; // keep clear of the bar
     const fitX = (x: number) => Math.max(12, Math.min(x, w - nw - 12));
     const fitY = (y: number) => Math.max(12, Math.min(y, floor));
     let x: number;
@@ -515,6 +536,7 @@ export function createLamp(): Lamp {
       dctx.fill();
     });
     dctx.globalAlpha = 1;
+    if (changed && total > 0 && found.size >= total) done = true;
 
     // The receipt being read holds until the light has clearly moved on, so
     // the note does not flicker at the edge of its range.
@@ -524,6 +546,15 @@ export function createLamp(): Lamp {
       if (!clearlyNearer) next = reading;
     }
     read(next);
+    // Once every receipt is found the lights come back up, but never while one
+    // is being read: the wait starts when the light leaves the last note, and
+    // starts over if it goes back to one.
+    if (done && reading) {
+      window.clearTimeout(doneTimer);
+      doneTimer = 0;
+    } else if (done && !doneTimer) {
+      doneTimer = window.setTimeout(() => set(false), FINISH_AFTER);
+    }
     const meet = placeNote(radius);
     if (reading && meet) {
       // A line from the receipt to its note. It is drawn before the light is
@@ -546,13 +577,7 @@ export function createLamp(): Lamp {
     hole(lx, ly, radius, 1);
     dctx.globalCompositeOperation = "source-over";
 
-    if (changed) {
-      if (total > 0 && found.size >= total && !done) {
-        done = true;
-        doneTimer = window.setTimeout(() => set(false), FINISH_AFTER);
-      }
-      say();
-    }
+    if (changed) say();
   }
 
   // Figures near the light pick up their wash while the lights are on.
@@ -606,17 +631,19 @@ export function createLamp(): Lamp {
     if (Math.abs(goal - mix) < 0.004) mix = goal;
 
     // The afterglow, kept in page coordinates so it stays on the paper when
-    // the page scrolls under it. A light that has not moved leaves none, and
-    // neither does a lamp that has no light yet: before the first pointer move
+    // the page scrolls under it. A light that has not moved leaves none.
+    // Neither does a lamp with no light showing: before the first pointer move
     // it sits at the window's corner, and a sample left there would show as a
-    // patch of light in that corner when the dark arrives.
+    // patch of light in that corner when the dark arrives; and once a resting
+    // light has faded, a page that keeps scrolling must not keep the loop
+    // awake by laying down samples nobody can see.
     if (reduced) {
       trail = [];
       tip = null;
     } else {
       const px = lx + window.scrollX;
       const py = ly + window.scrollY;
-      const lit = hasPointer || lightsOff || mix > 0;
+      const lit = lightsOff || mix > 0 || (hasPointer && now - moved < REST_AFTER + REST_FADE);
       if (lit && (!tip || Math.hypot(px - tip.x, py - tip.y) > TRAIL_STEP)) {
         tip = { x: px, y: py, t: now };
         trail.push(tip);
@@ -681,7 +708,9 @@ export function createLamp(): Lamp {
     lightsOff = off;
     window.clearTimeout(tagTimer);
     window.clearTimeout(doneTimer);
+    doneTimer = 0;
     if (off) {
+      darkSince = performance.now();
       found.clear();
       done = false;
       if (!hasPointer) {
@@ -704,6 +733,14 @@ export function createLamp(): Lamp {
       bar.dataset.on = "";
       barText.textContent = "";
       barCount.textContent = "";
+      // The bar is about to cover the foot of the window. If the control that
+      // asked for the dark is down there, the page moves it clear (lamp.css
+      // gives the page the room to do it).
+      const asked = document.activeElement;
+      if (asked instanceof HTMLElement && asked !== document.body && !bar.contains(asked)) {
+        const r = asked.getBoundingClientRect();
+        if (r.top < h && r.bottom > h - room - PAGE_CLEAR) asked.scrollIntoView({ block: "nearest" });
+      }
       // The tags appear once it is mostly dark, so the text does not visibly reflow.
       tagTimer = window.setTimeout(() => {
         root.dataset.lampTags = "";
@@ -731,8 +768,18 @@ export function createLamp(): Lamp {
     wake();
   }
 
+  // Only a pointer that has really moved counts. Some browsers send a move
+  // when the page scrolls under a pointer that is resting; acting on that
+  // would take the light away from a keyboard visitor on every Tab that
+  // scrolls, and would keep a resting light from ever fading. So the first
+  // event only records where the pointer is, and one at the same place as the
+  // last is ignored.
   const onPointer = (e: PointerEvent) => {
-    if (e.pointerType !== "touch") point(e.clientX, e.clientY);
+    if (e.pointerType === "touch") return;
+    const still = Number.isNaN(seenX) || (e.clientX === seenX && e.clientY === seenY);
+    seenX = e.clientX;
+    seenY = e.clientY;
+    if (!still) point(e.clientX, e.clientY);
   };
   // The grid is fixed to the page, so it has to follow a scroll, but only
   // while there is light on it to show it.
@@ -767,12 +814,18 @@ export function createLamp(): Lamp {
     paperKey = darkKey = "";
     wake();
   };
-  const onBarClick = () => set(false);
+  // The bar can come up right under the pointer, so the second click of a
+  // double click on whatever asked for the dark must not land on its button.
+  const onBarClick = () => {
+    if (performance.now() - darkSince > 500) set(false);
+  };
 
   // The canvas fills the window, so its box changes whenever the window does,
   // and also when a scrollbar comes or goes, which a resize event would miss.
   const resized = new ResizeObserver(size);
   resized.observe(paper);
+  const barSized = new ResizeObserver(measureBar);
+  barSized.observe(bar);
 
   // The first-visit intro plays underneath the dark, so replaying it brings
   // the lights up first.
@@ -802,6 +855,7 @@ export function createLamp(): Lamp {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKey, true);
       resized.disconnect();
+      barSized.disconnect();
       intro.disconnect();
       document.removeEventListener("focusin", onFocus);
       document.removeEventListener("visibilitychange", onVisible);
@@ -811,6 +865,7 @@ export function createLamp(): Lamp {
       read(null);
       delete root.dataset.lampTags;
       delete root.dataset.lights;
+      root.style.removeProperty("--lamp-bar-room");
       paper.remove();
       dark.remove();
       note.remove();

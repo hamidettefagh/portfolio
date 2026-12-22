@@ -62,10 +62,17 @@ html[data-lights] .receipts-bar {
    own scrollbar as it was. */
 html[data-lights] {
   scrollbar-color: var(--color-ink-500) var(--color-ink-900);
+  /* A control that takes focus near the foot of the window is scrolled clear
+     of the bar, not left underneath it. */
+  scroll-padding-bottom: var(--lamp-bar-room, 96px);
 }
 
+/* Room at the end of the page for the bar, as receipts mode leaves for its
+   legend, so the last lines of a page can be scrolled out from under it. The
+   lamp measures the bar and sets the amount; 96px is a one-row bar. */
 html[data-lights] body {
   scrollbar-color: auto;
+  padding-bottom: var(--lamp-bar-room, 96px);
 }
 
 /* The receipt the light is on, read out in the dark beside the light, where
@@ -182,7 +189,7 @@ html[data-lamp-tags] .rcpt {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  row-gap: 8px;
   padding: 10px 12px 10px 16px;
   font-family: var(--font-mono);
   font-size: 11.5px;
@@ -220,9 +227,11 @@ html[data-lamp-tags] .rcpt {
   font-variant-numeric: tabular-nums;
 }
 
-.lamp-bar-count:empty,
-.lamp-bar-text:empty {
-  display: none;
+/* Neighbors are spaced by a margin, not a gap. The two status lines stay in
+   the layout while they are empty, so that a screen reader hears them fill,
+   and an empty one must not leave a space behind. */
+.lamp-bar > :not(:last-child):not(:empty) {
+  margin-right: 16px;
 }
 
 .lamp-bar-on {

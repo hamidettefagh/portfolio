@@ -2,12 +2,13 @@
 
 import { Rule } from "@/components/primitives/Rule";
 import { ContactLink } from "@/components/patterns/ContactLink";
-import { toggleLights } from "@/components/light/LampLoader";
+import { toggleLights, useLightsOff } from "@/components/light/LampLoader";
 
 // Contact + footer — ui_kits/portfolio/ContactSection.jsx
 export function ContactSection() {
   const metaCls =
     "font-mono text-mono-sm tracking-[0.06em] uppercase text-ink-500 whitespace-nowrap";
+  const lightsOff = useLightsOff();
   return (
     <section className="pt-12 scroll-mt-[84px]" id="contact">
       <div className="mb-8">
@@ -59,7 +60,7 @@ export function ContactSection() {
           className={`lights-link ${metaCls} bg-transparent p-0 cursor-pointer underline underline-offset-[3px] decoration-line-2 transition-colors duration-(--dur-fast) ease-out hover:text-ink-900 hover:decoration-current`}
           onClick={toggleLights}
         >
-          lights off
+          {lightsOff ? "lights on" : "lights off"}
         </button>
         <span className={metaCls}>&copy; 2026</span>
       </footer>
