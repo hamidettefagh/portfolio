@@ -290,6 +290,21 @@
   }
 }
 
+/* The hero's corner tint. The hero spans the window, so the tint runs off the
+   edge of the screen instead of stopping where the text column ends. Its
+   centre is where the design put it: 88% of the way across the text column
+   (the middle of the window plus 38% of the column's width), and a fifth of
+   the hero's height above the top of the page. */
+.hero-wash {
+  background: radial-gradient(
+    1100px 560px at
+      calc(50% + 0.38 * (min(100%, var(--container-site)) - 2 * var(--gutter)))
+      -20%,
+    var(--color-surface-wash),
+    transparent 70%
+  );
+}
+
 /* ---- First-visit intro: the design gate, run on this page ----
    An inline script in the home page sets html[data-intro="play"] before first
    paint, on a first visit only and never under reduced motion. Without that

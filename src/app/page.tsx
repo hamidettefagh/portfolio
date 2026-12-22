@@ -51,8 +51,10 @@ export default function Home() {
           { href: "/lab", label: "Lab" },
         ]}
       />
+      {/* The hero sits outside the column below and sets the same column for
+          its own text, so its corner tint can reach the edge of the window. */}
+      <Hero />
       <div className="max-w-(--container-site) mx-auto px-(--gutter)">
-        <Hero />
         <Reveal>
           <WorkSection />
         </Reveal>

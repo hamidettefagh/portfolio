@@ -13,12 +13,13 @@ export function Hero() {
     year: "numeric",
   });
   return (
+    // The header spans the window and the text column sits inside it, so the
+    // corner tint (.hero-wash in globals.css) runs off the edge of the screen.
+    // When the header was only as wide as the column, the tint stopped in a
+    // straight line where the column ends.
     <header className="relative pt-[calc(var(--nav-height)+var(--spacing-12))] pb-10">
-      <div
-        className="absolute inset-0 pointer-events-none bg-[radial-gradient(1100px_560px_at_88%_-20%,var(--color-surface-wash),transparent_70%)]"
-        aria-hidden="true"
-      ></div>
-      <div className="relative">
+      <div className="hero-wash absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+      <div className="relative max-w-(--container-site) mx-auto px-(--gutter)">
         {/* The dock sits beside the eyebrow from 1100px up and under it below
             that, by rule. The row used to wrap wherever the two happened to
             fit, and that depended on the hour (the time is one or two digits
