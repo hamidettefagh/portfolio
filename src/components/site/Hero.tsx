@@ -38,7 +38,15 @@ export function Hero() {
           </Eyebrow>
           <GateDock />
         </div>
-        <h1 className="font-display font-bold text-hero tracking-display leading-display mt-6 mb-0 text-ink-900 text-balance">
+        {/* The type size is capped at the column's width divided by 5.6. The
+            cap only bites on screens narrower than about 354px. "actually
+            ship" is 5.34 times the type size wide, so with the cap it fits on
+            one line with room to spare, in the web fonts and in the fallback
+            ones alike. Without it, at a few narrow widths the line fitted in
+            one and not in the other, so the headline changed its line count
+            and moved the page when the fonts arrived, and at 320px it broke
+            into four lines. */}
+        <h1 className="font-display font-bold text-[length:min(var(--text-hero),calc((100vw_-_2_*_var(--gutter))_/_5.6))] tracking-display leading-display mt-6 mb-0 text-ink-900 text-balance">
           Agents that
           <br />
           actually <Accent underline>ship</Accent>
