@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { returnFocusTo } from "@/lib/return-focus";
 
 // "View specs" overlay — components/patterns/SpecsOverlay.jsx
 // Reads the design tokens from the page at runtime. Token names follow the
@@ -90,6 +91,10 @@ export function SpecsOverlay({
       return;
     }
     document.body.style.overflow = "hidden";
+    // The overlay leaves focus where it was, but its esc button can take it,
+    // and that button leaves the page when the overlay closes. Remember what
+    // had focus on the way in and hand it back on the way out.
+    const opener = document.activeElement;
     const cs = getComputedStyle(document.documentElement);
     const all: Record<string, string> = {};
     [...COLOR_TOKENS, ...SPACE_TOKENS, ...MISC_TOKENS, ...TYPE_TOKENS.map((t) => t.name)].forEach(
@@ -100,6 +105,7 @@ export function SpecsOverlay({
     setTokens(all);
     return () => {
       document.body.style.overflow = "";
+      returnFocusTo(opener);
     };
   }, [open]);
 

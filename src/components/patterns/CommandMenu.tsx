@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { returnFocusTo } from "@/lib/return-focus";
 
 // Cmd+K command menu — components/patterns/CommandMenu.jsx
 export type Command = {
@@ -8,6 +9,10 @@ export type Command = {
   hint: string;
   action: () => void;
   confirm?: string;
+  // When the menu closes it hands focus back to whatever had it before. Set
+  // this to false for a command that goes to another page or puts focus
+  // somewhere itself, so focus does not flash on the old spot first.
+  returnFocus?: boolean;
 };
 
 export function CommandMenu({
@@ -24,6 +29,8 @@ export function CommandMenu({
     null,
   );
   const inputRef = useRef<HTMLInputElement>(null);
+  // What had focus when the menu opened. It gets focus back on close.
+  const opener = useRef<Element | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -49,10 +56,13 @@ export function CommandMenu({
       setActive(0);
       setFlash(null);
       document.body.style.overflow = "hidden";
+      // Read this before the input takes focus just below.
+      opener.current = document.activeElement;
       const t = setTimeout(() => inputRef.current?.focus(), 30);
       return () => {
         clearTimeout(t);
         document.body.style.overflow = "";
+        returnFocusTo(opener.current);
       };
     }
   }, [open]);
@@ -63,6 +73,7 @@ export function CommandMenu({
 
   const run = (item: Command) => {
     item.action();
+    if (item.returnFocus === false) opener.current = null;
     if (item.confirm) {
       setFlash({ label: item.label, text: item.confirm });
       setTimeout(() => setOpen(false), 900);

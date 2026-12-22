@@ -20,6 +20,7 @@ const COMMANDS: Command[] = [
     action: () => {
       window.location.href = "/two-gates";
     },
+    returnFocus: false,
   },
   {
     label: "Open the design gate",
@@ -27,6 +28,7 @@ const COMMANDS: Command[] = [
     action: () => {
       window.location.href = "/agent-architecture";
     },
+    returnFocus: false,
   },
   {
     label: "Open the ship gate",
@@ -34,6 +36,7 @@ const COMMANDS: Command[] = [
     action: () => {
       window.location.href = "/agent-production-readiness";
     },
+    returnFocus: false,
   },
   {
     label: "Open incident to eval",
@@ -41,6 +44,7 @@ const COMMANDS: Command[] = [
     action: () => {
       window.location.href = "/incident-to-eval";
     },
+    returnFocus: false,
   },
   {
     label: "Open the lab",
@@ -48,6 +52,7 @@ const COMMANDS: Command[] = [
     action: () => {
       window.location.href = "/lab";
     },
+    returnFocus: false,
   },
   {
     label: "Turn receipts on or off",
@@ -65,6 +70,7 @@ const COMMANDS: Command[] = [
     action: () => {
       window.location.href = "/how-its-built";
     },
+    returnFocus: false,
   },
   {
     label: "Connect the MCP server",
@@ -72,6 +78,7 @@ const COMMANDS: Command[] = [
     action: () => {
       window.location.href = "/lab/mcp";
     },
+    returnFocus: false,
   },
   {
     label: "Ask my agent",
@@ -80,6 +87,8 @@ const COMMANDS: Command[] = [
       scrollToId("ask");
       setTimeout(() => window.dispatchEvent(new Event("pf-ask-focus")), 450);
     },
+    // This one puts focus in the ask box itself.
+    returnFocus: false,
   },
   { label: "Go to about", hint: "02", action: () => scrollToId("about") },
   {
