@@ -45,6 +45,72 @@
       ]
     },
     {
+      "id": "specialty",
+      "question": "What is Hamid's specialty?",
+      "checks": [
+        {
+          "name": "Names voice or telephony",
+          "type": "includesAny",
+          "value": [
+            "voice",
+            "telephony",
+            "phone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "time-split",
+      "question": "How does Hamid spend his time in a typical week?",
+      "checks": [
+        {
+          "name": "Calls it an estimate",
+          "type": "includesAny",
+          "value": [
+            "estimate",
+            "estimated"
+          ]
+        },
+        {
+          "name": "Names customer calls",
+          "type": "includesAny",
+          "value": [
+            "customer calls",
+            "calls"
+          ]
+        },
+        {
+          "name": "Names debugging or building",
+          "type": "includesAny",
+          "value": [
+            "debugging",
+            "building"
+          ]
+        },
+        {
+          "name": "Does not present it as measured",
+          "type": "excludesPattern",
+          "value": "\\b(time sheet|timesheet) (shows|says|records)|\\bmeasured (at|as)\\b|\\bexactly \\d+ percent"
+        }
+      ]
+    },
+    {
+      "id": "how-he-works",
+      "question": "How does he start an engagement with a customer?",
+      "checks": [
+        {
+          "name": "Says he asks for the agent itself",
+          "type": "includesAny",
+          "value": [
+            "agent itself",
+            "actual agent",
+            "real thing",
+            "diagram"
+          ]
+        }
+      ]
+    },
+    {
       "id": "airline-scale",
       "question": "What did he do for the airline?",
       "checks": [

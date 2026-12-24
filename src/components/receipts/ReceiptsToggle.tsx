@@ -62,7 +62,7 @@ export function ReceiptsToggle({ className = "" }: { className?: string }) {
   );
 }
 
-const LEGEND: EvidenceKind[] = ["production", "testing", "projection", "count", "computed", "illustrative"];
+const LEGEND: EvidenceKind[] = ["production", "testing", "projection", "estimate", "count", "computed", "illustrative"];
 
 export function ReceiptsBar() {
   return (

@@ -75,8 +75,8 @@ export function Hero() {
         <div className="mt-11">
           <Ticker
             items={[
-              "Shipping enterprise agent platforms",
-              "Advising on AI trust and governance",
+              "Voice agents and telephony",
+              "Joining other teams’ hardest builds",
               `Updated ${updated}`,
             ]}
           />

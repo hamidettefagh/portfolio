@@ -51,7 +51,9 @@ html[data-receipts="on"] .rcpt {
   border-style: dashed;
   border-color: var(--color-ink-500);
 }
-.rcpt-tag[data-kind="projection"] {
+/* Both are estimates: one made before the fact, one after. */
+.rcpt-tag[data-kind="projection"],
+.rcpt-tag[data-kind="estimate"] {
   border-style: dotted;
   border-color: var(--color-ink-500);
 }

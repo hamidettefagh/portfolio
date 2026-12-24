@@ -7,6 +7,7 @@ export type EvidenceKind =
   | "production"
   | "testing"
   | "projection"
+  | "estimate"
   | "count"
   | "computed"
   | "illustrative";
@@ -24,6 +25,7 @@ export const EVIDENCE: Record<EvidenceKind, { label: string; note: string }> = {
   production: { label: "Production", note: "Measured on live traffic" },
   testing: { label: "Testing", note: "Measured in testing, not on live traffic" },
   projection: { label: "Projection", note: "An estimate made before the fact, not a measurement" },
+  estimate: { label: "Estimate", note: "Judged from the record after the fact, not a measurement" },
   count: { label: "Count", note: "A tally from the record" },
   computed: { label: "Computed", note: "Calculated by code on this site" },
   illustrative: { label: "Illustrative", note: "An example to show the idea, not data" },
