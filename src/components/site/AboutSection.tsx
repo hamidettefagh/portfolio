@@ -59,7 +59,7 @@ export function AboutSection() {
         </p>
         <p className={pCls}>
           The work is hands-on. I build and debug inside the customer&rsquo;s
-          own system, and I&rsquo;m on the calls where the decisions get made.
+          own system. I&rsquo;m on the calls where the decisions get made.
         </p>
         <p className={pCls}>
           I hold the Claude Certified Architect certification, 17 Salesforce
