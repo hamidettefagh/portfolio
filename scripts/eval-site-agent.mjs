@@ -30,6 +30,12 @@ const ONLY = opt("only", "")
   .filter(Boolean);
 // The endpoint allows 10 questions a minute per visitor; stay under it.
 const DELAY = Number(opt("delay", "6500"));
+// How many times one question is sent before the runner gives up on it.
+const ATTEMPTS = 3;
+// The pause before sending again after the network failed: a few seconds for
+// the trouble to pass, and never less than the pacing above, because the
+// endpoint may already have counted the request that failed.
+const RETRY_WAIT = Math.max(5_000, DELAY || 0);
 
 const suite = JSON.parse(readFileSync("evals/site-agent.cases.json", "utf8"));
 const cases = suite.cases.filter((c) => !ONLY.length || ONLY.includes(c.id));
@@ -138,29 +144,59 @@ function percentile(values, p) {
   return Math.round(sorted[Math.max(0, idx)]);
 }
 
-async function ask(question) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const started = performance.now();
-    const res = await fetch(`${BASE}/api/ask`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
-    });
-    const ms = performance.now() - started;
-    const data = await res.json().catch(() => null);
+// The code Node attaches to a failed request (ECONNRESET,
+// UND_ERR_CONNECT_TIMEOUT and so on), or the failure's own words without one.
+function networkCode(err) {
+  const cause = err?.cause ?? err;
+  return String(cause?.code || cause?.message || cause);
+}
+
+// Sends one question, up to ATTEMPTS times. Two things earn another attempt:
+// a 429 from the rate limit, and a request that got no answer because the
+// network failed, either before a response arrived or while its body was
+// still coming in. A question that ends that way on its last attempt comes
+// back as an endpoint error for that question alone (status 0 means no
+// response arrived), so the run carries on and still writes its summary.
+async function ask(question, id) {
+  let last;
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    let res, body, ms;
+    try {
+      const started = performance.now();
+      res = await fetch(`${BASE}/api/ask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      ms = performance.now() - started;
+      body = await res.text();
+    } catch (err) {
+      const error = `network error: ${networkCode(err)}`;
+      console.log(`      ${id}: ${error}, attempt ${attempt} of ${ATTEMPTS}`);
+      last = { status: 0, data: { error }, ms: 0 };
+      if (attempt < ATTEMPTS) await sleep(RETRY_WAIT);
+      continue;
+    }
+    let data = null;
+    try {
+      data = JSON.parse(body);
+    } catch {
+      // Not JSON (an HTML error page, say): only the status is reported.
+    }
     if (res.status === 429) {
+      last = { status: 429, data: null, ms: 0 };
       await sleep(20_000);
       continue;
     }
     return { status: res.status, data, ms };
   }
-  return { status: 429, data: null, ms: 0 };
+  return last;
 }
 
 const results = [];
 for (const [i, c] of cases.entries()) {
   if (i > 0) await sleep(DELAY);
-  const { status, data, ms } = await ask(c.question);
+  const { status, data, ms } = await ask(c.question, c.id);
   let answer = data && typeof data.answer === "string" ? data.answer : "";
   const error = answer ? null : `HTTP ${status}${data?.error ? `: ${data.error}` : ""}`;
 
